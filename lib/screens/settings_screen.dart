@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../core/theme.dart';
+import '../services/supabase_service.dart';
 import 'common.dart';
 
 /// Settings (ترتیبات) — reading / appearance / storage / application.
@@ -144,6 +145,29 @@ class SettingsScreen extends StatelessWidget {
                 ),
               ),
             ]),
+            const _GroupLabel('سپابیس'),
+            _SettingsCard(children: [
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(Icons.cloud_outlined),
+                title: Text('سپابیس', style: AppText.ui(c.text, 14)),
+                subtitle: Text(
+                  switch (state.supabase.status) {
+                    SupabaseStatus.connected => 'منسلک',
+                    SupabaseStatus.offline =>
+                      'آف لائن — دوبارہ کوشش کی جائے گی',
+                    SupabaseStatus.notConfigured => 'ترتیب نہیں دی گئی',
+                  },
+                  style: AppText.ui(c.secondary, 12),
+                ),
+                trailing: IconButton(
+                  icon: const Icon(Icons.refresh),
+                  tooltip: 'دوبارہ جانچیں',
+                  onPressed: () => state.supabase.checkHealth(),
+                ),
+                onTap: () => state.supabase.checkHealth(),
+              ),
+            ]),
             const _GroupLabel('ایپ'),
             _SettingsCard(children: [
               ListTile(
@@ -160,7 +184,7 @@ class SettingsScreen extends StatelessWidget {
                 onTap: () => _openTextPage(
                   context,
                   'پرائیویسی پالیسی',
-                  'دیوانِ آصف کوئی ذاتی معلومات جمع نہیں کرتا۔ پسندیدہ کلام اور ترتیبات صرف آپ کے اپنے آلے پر محفوظ رہتے ہیں۔ ایپ کسی سرور سے رابطہ نہیں کرتی اور کوئی اشتہار یا تجزیاتی ٹول استعمال نہیں کرتی۔',
+                  'دیوانِ آصف کوئی ذاتی معلومات جمع نہیں کرتا۔ پسندیدہ کلام اور ترتیبات صرف آپ کے اپنے آلے پر محفوظ رہتے ہیں۔ ایپ صرف سپابیس سے رابطے کی جانچ کرتی ہے، کوئی ذاتی معلومات یا کلام کا مواد سرور کو نہیں بھیجا جاتا۔ ایپ میں کوئی اشتہار یا تجزیاتی ٹول استعمال نہیں ہوتا۔',
                 ),
               ),
               const Divider(height: 1),
@@ -176,7 +200,7 @@ class SettingsScreen extends StatelessWidget {
                 ),
               ),
               const Divider(height: 1),
-              const _Row(title: 'ایپ کا ورژن', subtitle: '0.1.0+1 (ڈیبگ)'),
+              const _Row(title: 'ایپ کا ورژن', subtitle: '0.2.1+3 (ڈیبگ)'),
               const Divider(height: 1),
               ListTile(
                 contentPadding: EdgeInsets.zero,
@@ -185,7 +209,7 @@ class SettingsScreen extends StatelessWidget {
                 onTap: () => _openTextPage(
                   context,
                   'ایپ کے بارے میں',
-                  'دیوانِ آصف — ڈاکٹر محمد اشرف آصف جلالی صاحب کے کلام کی مفت، آف لائن، متن پر مبنی لائبریری۔ ورژن 0.1.0+1 (ڈیبگ)۔ تیار کنندہ: Talha Gohar Apps۔',
+                  'دیوانِ آصف — ڈاکٹر محمد اشرف آصف جلالی صاحب کے کلام کی مفت، آف لائن، متن پر مبنی لائبریری۔ ورژن 0.2.1+3 (ڈیبگ)۔ تیار کنندہ: Talha Gohar Apps۔',
                 ),
               ),
             ]),

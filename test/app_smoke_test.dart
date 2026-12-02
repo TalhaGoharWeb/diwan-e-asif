@@ -2,6 +2,8 @@ import 'package:diwan_e_asif/main.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'supabase_test_mocks.dart';
+
 /// Boots the app. The catalogue load + SharedPreferences round-trip need
 /// the real-async zone (the same FakeAsync-zone trap as rootBundle/FFI
 /// loads in testWidgets): without runAsync the splash never leaves — and
@@ -10,6 +12,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// is created in the real zone.
 Future<void> bootApp(WidgetTester tester) async {
   SharedPreferences.setMockInitialValues({});
+  // Supabase.initialize (run from AppState.init) subscribes to the
+  // app_links deep-link stream; mock it or the test fails with a
+  // MissingPluginException from the services library.
+  mockSupabasePlatformChannels();
   await tester.runAsync(() async {
     await tester.pumpWidget(const DiwanApp());
     await Future<void>.delayed(const Duration(milliseconds: 500));

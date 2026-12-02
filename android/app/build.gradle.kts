@@ -4,6 +4,18 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+// supabase_flutter pulls androidx.preference (via its storage chain), which
+// wants activity-ktx 1.5.1 -> 1.8.1, while url_launcher pulls activity 1.9.0
+// (via browser/fragment). activity-ktx 1.8.1 still ships classes that moved
+// into activity 1.9.0, so checkDebugDuplicateClasses fails. Forcing
+// activity-ktx to 1.9.0 aligns it with activity 1.9.0 (same API, no
+// duplicates). Revisit if either plugin chain changes.
+configurations.all {
+    resolutionStrategy {
+        force("androidx.activity:activity-ktx:1.9.0")
+    }
+}
+
 android {
     namespace = "com.talhagohar.diwaneasif"
     compileSdk = flutter.compileSdkVersion

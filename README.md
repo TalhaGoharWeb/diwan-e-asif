@@ -8,7 +8,7 @@ The app is **reading-first and offline-first**: the full verified corpus ships
 inside the app, so every Kalam can be read without an internet connection.
 There is no audio player in v1 — audio is a future phase.
 
-> **Status: debug build v0.2.0+2.** The app is under active development. All
+> **Status: debug build v0.2.1+3.** The app is under active development. All
 > Kalam are currently marked **تصدیق جاری ہے** (verification in progress) while
 > verse-by-verse proofreading against the original sources is still open.
 > Nothing in the corpus has been invented, completed, or paraphrased.
@@ -150,8 +150,8 @@ hand.
 
 ```sh
 flutter pub get
-flutter analyze        # clean at v0.2.0
-flutter test           # 25/25 passing at v0.2.0
+flutter analyze        # clean at v0.2.1
+flutter test           # 32/32 passing at v0.2.1
 flutter run            # debug on a connected device / emulator
 flutter build apk --debug
 ```
@@ -164,20 +164,39 @@ export GRADLE_USER_HOME=/home/hatch/.gradle
 export JAVA_TOOL_OPTIONS=-Djava.net.preferIPv4Stack=true
 ```
 
-### Debug APK (v0.2.0+2)
+### Debug APK (v0.2.1+3)
 
-- Size: 165,307,747 B (debug builds are large — JIT kernel + all ABIs)
+- Size: 167,935,392 B (debug builds are large — JIT kernel + all ABIs)
 - SHA-256:
-  `09fddefed9ff66c60405d76b8d459d6af35674804031fd307eecd723c5a930e8`
-- Package: `com.talhagohar.diwaneasif`, versionCode 2, versionName 0.2.0
-- Debug-signed. No keystore, no `.env`, and no credentials are in this
-  repository.
+  `da670638050efc39086234a8d0fdbd8894c38a7ced3e8bd6d065e2513c8b8d64`
+- Package: `com.talhagohar.diwaneasif`, versionCode 3, versionName 0.2.1
+- Debug-signed. No keystore, no `.env`, and no secret credentials are in
+  this repository.
 
 ---
 
+## Supabase (connection-only, v0.2.1)
+
+The app is wired to the Supabase project `mwwunkplseukvnwnnchr`
+(`https://mwwunkplseukvnwnnchr.supabase.co`) with `supabase_flutter`:
+
+- `lib/config/supabase_config.dart` holds only the project URL and the
+  publishable (anon) key. The publishable key is public by design; the
+  secret / service_role key is never in this repository, the app, or any
+  test.
+- `lib/services/supabase_service.dart` initialises the client with an 8 s
+  cap and runs one health check (`GET /auth/v1/health`, 5 s cap). Init
+  never throws: offline, the app starts exactly as before, fully offline
+  from its bundled catalogue.
+- Settings shows the Supabase status (Connected / Offline — will retry /
+  Not configured); tap the row to re-check.
+
+Not done yet: no tables, no migrations, no catalogue sync, no auth, no
+storage. Those are later phases.
+
 ## Deliberately not in this build
 
-- Supabase / any network call / any secret
+- Supabase tables / data sync / auth (connection-only wiring for now)
 - Audio playback, downloads, playlists (future phase)
 - Admin CMS (the featured Maqbool card currently falls back to the most
   recently published eligible Kalam)

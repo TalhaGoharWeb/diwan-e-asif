@@ -1,13 +1,26 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../core/theme.dart';
+import '../services/supabase_service.dart';
 import 'catalogue.dart';
 
 /// App-wide state: catalogue, favourites, settings. Original code written
 /// for this debug build; providers are deliberately simple (ChangeNotifier)
 /// so the debug build has no extra state-management dependency.
 class AppState extends ChangeNotifier {
+  AppState() {
+    // A Supabase status change rebuilds Settings (and anything else
+    // listening to AppState) without a second notifier to wire up.
+    supabase.addListener(notifyListeners);
+  }
+
+  /// Connection-only Supabase service (v0.2.1): status + health check.
+  /// No tables, no sync, no data traffic.
+  final SupabaseService supabase = SupabaseService();
+
   Catalogue? _catalogue;
   bool _loaded = false;
 
@@ -39,6 +52,9 @@ class AppState extends ChangeNotifier {
   List<String> get recentSearches => List.unmodifiable(_recentSearches);
 
   Future<void> init() async {
+    // Supabase connects in the background and never blocks the catalogue
+    // load: offline, the app starts exactly as before (init never throws).
+    unawaited(supabase.init());
     _catalogue = await Catalogue.load();
     final prefs = await SharedPreferences.getInstance();
     _favouriteIds.addAll(prefs.getStringList('favourites') ?? const []);
