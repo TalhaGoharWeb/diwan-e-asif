@@ -9,6 +9,14 @@ dashboard SQL editor. Until then the app keeps using its bundled
 `assets/data/catalogue.json` and works exactly as before. No APK was built
 as part of this work.
 
+## Easier: one file, one run
+
+`supabase/run-all-at-once.sql` is 001 + 002 + 003 concatenated in the same
+order (byte-exact, verified). Paste that one file into the SQL Editor and
+run it once — no need to run three files separately. If any part errors,
+the tables from 001 are the usual cause: run 001 on its own first, then
+002, then 003 (see below).
+
 ## Run this (in order)
 
 Project: **mwwunkplseukvnwnnchr** — open it in the Supabase dashboard,
