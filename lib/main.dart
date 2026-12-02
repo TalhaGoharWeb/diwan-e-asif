@@ -10,6 +10,7 @@ import 'screens/main_shell.dart';
 import 'screens/qists_screen.dart';
 import 'screens/reader_screen.dart';
 import 'screens/settings_screen.dart';
+import 'widgets/widgets.dart';
 
 void main() {
   runApp(const DiwanApp());
@@ -113,24 +114,13 @@ class _Splash extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Container(
-              width: 124,
-              height: 124,
+              padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                shape: BoxShape.circle,
+                borderRadius: BorderRadius.circular(20),
                 border: Border.all(color: const Color(0xFFC5A059), width: 2),
                 color: const Color(0xFF0A3622),
               ),
-              child: const Center(
-                child: Text(
-                  'ع',
-                  style: TextStyle(
-                    fontFamily: 'NafeesNastaleeq',
-                    fontSize: 64,
-                    color: Colors.white,
-                    height: 1.9,
-                  ),
-                ),
-              ),
+              child: const AppEmblem(height: 150),
             ),
             const SizedBox(height: 20),
             const Text(

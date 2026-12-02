@@ -45,6 +45,15 @@ void main() {
     );
   });
 
+  test('per-qist readable counts: Dom 21, Chaharum 54, Awwal 44, Khatm 13',
+      () {
+    expect(catalogue.kalamOfQist('qist-dom').length, 21);
+    expect(catalogue.kalamOfQist('qist-chaharum').length, 54);
+    expect(catalogue.kalamOfQist('qist-awwal').length, 44);
+    expect(catalogue.kalamOfQist('khatm-e-nabuwwat').length, 13);
+    expect(catalogue.kalam.length, 132);
+  });
+
   test('Qist Dom has exactly 21 readable Kalam, titles match the PDF list',
       () {
     final dom = catalogue.kalamOfQist('qist-dom');
@@ -52,8 +61,8 @@ void main() {
     expect(dom.map((k) => k.title).toList(), pdfDomTitles);
   });
 
-  test('every Dom Kalam is marked in_review (verse proofreading open)', () {
-    for (final k in catalogue.kalamOfQist('qist-dom')) {
+  test('every Kalam is marked in_review (verse proofreading open)', () {
+    for (final k in catalogue.kalam) {
       expect(k.status, VerificationStatus.inReview,
           reason: '${k.title} must not claim full verification');
       expect(k.shers, isNotEmpty);
@@ -61,7 +70,8 @@ void main() {
     }
   });
 
-  test('Dom Kalam hold 136 shers in total; no sher has an empty misra', () {
+  test('all 132 Kalam hold 910 shers in total; no sher has an empty misra',
+      () {
     var total = 0;
     for (final k in catalogue.kalam) {
       total += k.shers.length;
@@ -74,7 +84,7 @@ void main() {
         expect(k.shers[i].order, i + 1);
       }
     }
-    expect(total, 136);
+    expect(total, 910);
   });
 
   test('banded Kalam keep their source band numbers', () {
@@ -84,22 +94,20 @@ void main() {
     expect(k7.shers.map((s) => s.band).toSet(), {1, 2, 3, 4});
     final k9 = catalogue.byId('dom-09')!;
     expect(k9.shers.map((s) => s.band).toSet(), {1, 2});
+    final laNabi = catalogue.byId('khatm-04')!;
+    expect(laNabi.shers.map((s) => s.band).toSet(), {1, 2, 3, 4, 5});
   });
 
-  test('locked Kalam carry titles only — no verse text anywhere', () {
-    expect(catalogue.lockedKalam.length, 57);
-    expect(catalogue.lockedOfQist('qist-awwal').length, 44);
-    expect(catalogue.lockedOfQist('khatm-e-nabuwwat').length, 13);
-    for (final k in catalogue.lockedKalam) {
-      expect(k.locked, isTrue);
-      expect(k.shers, isEmpty);
-      expect(k.openingVerse, isNull);
+  test('no locked Kalam remain — all four qists are unlocked', () {
+    expect(catalogue.lockedKalam, isEmpty);
+    for (final q in catalogue.qists) {
+      expect(q.locked, isFalse, reason: '${q.id} must be unlocked in v0.2.0');
     }
   });
 
   test('Qist Awwal keeps its 7 Punjabi Kalam flagged', () {
     final punjabi = catalogue
-        .lockedOfQist('qist-awwal')
+        .kalamOfQist('qist-awwal')
         .where((k) => k.language == 'pa')
         .toList();
     expect(punjabi.length, 7);
@@ -107,19 +115,21 @@ void main() {
 
   test('the duplicate Awwal title is kept twice, distinguished by id', () {
     final dup = catalogue
-        .lockedOfQist('qist-awwal')
+        .kalamOfQist('qist-awwal')
         .where((k) => k.title == 'منقبت سیدنا امام حسین')
         .toList();
     expect(dup.length, 2);
     expect(dup[0].id, isNot(dup[1].id));
-    expect(dup[1].firstLine, 'احسان مانتا ہے زمانہ حسین کا');
+    expect(dup[0].openingVerse, 'فاتح رہی ہے ہر قدم جرأت حسین کی');
+    expect(dup[1].openingVerse, 'احسان مانتا ہے زمانہ حسین کا');
   });
 
-  test('Qist Chaharum shows no count, no titles, no text', () {
+  test('Qist Chaharum shows no count (unverified) but its 54 Kalam open',
+      () {
     final q = catalogue.qistById('qist-chaharum');
     expect(q.kalamCount, isNull);
-    expect(q.locked, isTrue);
-    expect(catalogue.kalamOfQist('qist-chaharum'), isEmpty);
+    expect(q.locked, isFalse);
+    expect(catalogue.kalamOfQist('qist-chaharum').length, 54);
     expect(catalogue.lockedOfQist('qist-chaharum'), isEmpty);
   });
 
@@ -132,15 +142,46 @@ void main() {
     expect(khatm.compiler, 'ابن عبد الغنی جلالی');
   });
 
-  test('no incomplete Kalam is shipped in this build', () {
-    expect(catalogue.kalam.where((k) => k.isIncomplete), isEmpty);
+  test('La Nabi Ba\'di exists as two editions, cross-referenced', () {
+    final c20 = catalogue.byId('chaharum-20')!;
+    final k04 = catalogue.byId('khatm-04')!;
+    expect(c20.shers.length, 10);
+    expect(k04.shers.length, 10);
+    expect(c20.note, contains('khatm-04'));
+    expect(k04.note, contains('chaharum-20'));
+    // The editions differ lexically (sher 6 and sher 8), so both are kept.
+    expect(c20.shers[5].misra1, contains('بالیقیں'));
+    expect(k04.shers[5].misra1, contains('بالیقین'));
   });
 
-  test('all ids are unique across readable and locked Kalam', () {
-    final ids = [
-      ...catalogue.kalam.map((k) => k.id),
-      ...catalogue.lockedKalam.map((k) => k.id),
-    ];
+  test('exactly three source-incomplete Kalam are flagged', () {
+    final incomplete =
+        catalogue.kalam.where((k) => k.isIncomplete).toList();
+    expect(
+      incomplete.map((k) => k.id).toList(),
+      ['chaharum-30', 'chaharum-34', 'chaharum-50'],
+    );
+  });
+
+  test('title-uncertain flags survive: Awwal 6, Khatm 8', () {
+    expect(
+      catalogue
+          .kalamOfQist('qist-awwal')
+          .where((k) => k.titleUncertain)
+          .length,
+      6,
+    );
+    expect(
+      catalogue
+          .kalamOfQist('khatm-e-nabuwwat')
+          .where((k) => k.titleUncertain)
+          .length,
+      8,
+    );
+  });
+
+  test('all ids are unique across readable Kalam', () {
+    final ids = catalogue.kalam.map((k) => k.id).toList();
     expect(ids.toSet().length, ids.length);
   });
 }

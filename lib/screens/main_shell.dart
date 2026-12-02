@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../core/theme.dart';
+import '../widgets/widgets.dart';
 import 'common.dart';
 import 'favourites_screen.dart';
 import 'home_screen.dart';
@@ -79,25 +80,9 @@ class HomeAppBar extends StatelessWidget implements PreferredSizeWidget {
       title: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Container(
-            width: 36,
-            height: 36,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: c.primary,
-              border: Border.all(color: c.gold, width: 1),
-            ),
-            child: const Center(
-              child: Text(
-                'ع',
-                style: TextStyle(
-                  fontFamily: 'NafeesNastaleeq',
-                  fontSize: 20,
-                  color: Colors.white,
-                  height: 1.9,
-                ),
-              ),
-            ),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(8),
+            child: const AppEmblem(height: 36),
           ),
           const SizedBox(width: 10),
           Text('دیوانِ آصف', style: AppText.urdu(c.text, 22, height: 1.7)),

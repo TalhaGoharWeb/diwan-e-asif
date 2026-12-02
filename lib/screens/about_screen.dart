@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../core/theme.dart';
+import '../widgets/widgets.dart';
 
 /// About Author (مصنف کے بارے میں) — monogram only; no photograph until
 /// written permission exists. Bio uses only research-verified facts.
@@ -30,24 +31,13 @@ class AboutScreen extends StatelessWidget {
                 child: Column(
                   children: [
                     Container(
-                      width: 112,
-                      height: 112,
+                      padding: const EdgeInsets.all(10),
                       decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: c.primary,
+                        color: c.surface,
+                        borderRadius: BorderRadius.circular(20),
                         border: Border.all(color: c.gold, width: 2.5),
                       ),
-                      child: const Center(
-                        child: Text(
-                          'ع',
-                          style: TextStyle(
-                            fontFamily: 'NafeesNastaleeq',
-                            fontSize: 56,
-                            color: Colors.white,
-                            height: 1.9,
-                          ),
-                        ),
-                      ),
+                      child: const AppEmblem(height: 112),
                     ),
                     const SizedBox(height: 12),
                     Text(

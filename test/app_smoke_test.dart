@@ -27,7 +27,9 @@ void main() {
     expect(find.text('مقبول کلام'), findsOneWidget);
     expect(find.text('کتب و تصانیفِ جلالی'), findsOneWidget);
     expect(find.text('حال ہی میں شامل'), findsOneWidget);
-    expect(find.text('جلد آ رہا ہے'), findsWidgets);
+    // v0.2.0: all four qists are unlocked, so no 'جلد آ رہا ہے' row
+    // appears anywhere on Home any more.
+    expect(find.text('جلد آ رہا ہے'), findsNothing);
     expect(find.text('صفحۂ اول'), findsOneWidget);
     expect(find.text('تلاش'), findsOneWidget);
     expect(find.text('پسندیدہ'), findsOneWidget);

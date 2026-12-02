@@ -59,11 +59,13 @@ class HomeScreen extends StatelessWidget {
                     const Divider(height: 1, indent: 16, endIndent: 16),
                   ],
                 )),
-            const SectionHeader(
-              icon: Icons.lock_outline,
-              label: 'جلد آ رہا ہے',
-            ),
-            ...comingSoonQists.map((q) => _ComingSoonQistRow(qist: q)),
+            if (comingSoonQists.isNotEmpty) ...[
+              const SectionHeader(
+                icon: Icons.lock_outline,
+                label: 'جلد آ رہا ہے',
+              ),
+              ...comingSoonQists.map((q) => _ComingSoonQistRow(qist: q)),
+            ],
           ],
         ),
       ),
@@ -136,24 +138,13 @@ class _FeaturedCard extends StatelessWidget {
                       ),
                       const SizedBox(width: 12),
                       Container(
-                        width: 58,
-                        height: 58,
+                        padding: const EdgeInsets.all(4),
                         decoration: BoxDecoration(
-                          color: c.primary,
+                          color: c.surface,
                           borderRadius: BorderRadius.circular(12),
                           border: Border.all(color: c.gold, width: 1),
                         ),
-                        child: const Center(
-                          child: Text(
-                            'ع',
-                            style: TextStyle(
-                              fontFamily: 'NafeesNastaleeq',
-                              fontSize: 28,
-                              color: Colors.white,
-                              height: 1.9,
-                            ),
-                          ),
-                        ),
+                        child: const AppEmblem(height: 58),
                       ),
                     ],
                   ),

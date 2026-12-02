@@ -3,6 +3,33 @@ import 'package:flutter/material.dart';
 import '../core/theme.dart';
 import '../data/catalogue.dart';
 
+/// The Idara Sirat-e-Mustaqeem emblem (supplied by the user as the app
+/// icon/logo, 2026-12-02; SHA-256 recorded in DEVELOPER-HANDOFF.md).
+/// Shown at its natural portrait aspect; never cropped. If the image
+/// cannot load, the ع monogram is shown instead.
+class AppEmblem extends StatelessWidget {
+  final double height;
+  const AppEmblem({super.key, required this.height});
+
+  @override
+  Widget build(BuildContext context) {
+    return Image.asset(
+      'assets/images/app-logo.png',
+      height: height,
+      fit: BoxFit.contain,
+      errorBuilder: (_, __, ___) => Text(
+        'ع',
+        style: TextStyle(
+          fontFamily: 'NafeesNastaleeq',
+          fontSize: height * 0.55,
+          color: Colors.white,
+          height: 1.9,
+        ),
+      ),
+    );
+  }
+}
+
 /// Verification badge — text pill, never colour alone (v6 brief).
 class VerificationBadge extends StatelessWidget {
   final VerificationStatus status;

@@ -111,6 +111,7 @@ class Kalam {
       isIncomplete: json['isIncomplete'] as bool? ?? false,
       openingVerse: json['openingVerse'] as String?,
       shers: shers,
+      titleUncertain: json['titleUncertain'] as bool? ?? false,
     );
   }
 
